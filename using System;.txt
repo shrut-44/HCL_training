@@ -1,0 +1,137 @@
+using System;
+class Customer{
+  private string _name;
+  private string _id;
+  private string _city;
+  public string Name{get; set;}
+  public string Id{get; set;}
+  public string City{get; set;}
+  public Customer(string name, string id, string city){
+    this.Name = name;
+    this.Id = id;
+    this.City = city;
+  }
+}
+abstract class BankAccount{
+  private Customer _customer;
+  private string _accountNo;
+  private string _accoutBalance;
+  public string AccountNo{get; set;}
+  public double AccountBalance{get; set;}
+  public void displayData(){
+    Console.WriteLine($"Customer Name : {this._customer.Name}");
+    Console.WriteLine($"Customer ID : {this._customer.Id}");
+    Console.WriteLine($"Customer City : {this._customer.City}");
+    Console.WriteLine($"Customer AccountNo : {this.AccountNo}");
+    Console.WriteLine($"Customer AccountBalance : {this.AccountBalance}");
+  }
+  public void inputData(string name, string id, string city, string accountNo){
+    this._customer = new Customer(name, id, city);
+    this.AccountNo = accountNo;
+  }
+  public abstract void deposit(double amount);
+  public abstract void withdraw(double amount);
+}
+class SavingsAccount : BankAccount{
+  public override void withdraw(double amount){
+    if(base.AccountBalance>=amount + 1000){
+      base.AccountBalance-=amount;
+    }else{
+      Console.WriteLine("Insufficient Balance");
+    }
+  }
+  public override void deposit(double amount){
+    this.AccountBalance += amount;
+  }
+}
+class CurrentAccount : BankAccount{
+  public override void deposit(double amount){
+    this.AccountBalance += amount;
+  }
+  public override void withdraw(double amount){
+    if(this.AccountBalance>=amount){
+      this.AccountBalance-=amount;
+    }else{
+      Console.WriteLine("Insufficient Balance");
+    }
+  }
+}
+
+class Interest1 : SavingsAccount{
+  private double _interest;
+  public double Interest{get; init;}
+  public Interest1(){
+    this.Interest = base.AccountBalance * 0.04;
+  }
+}
+class Interest2 : CurrentAccount{
+  private double _interest;
+  public double Interest{get; init;}
+  public Interest1(){
+    this.Interest = base.AccountBalance * 0.02;
+  }
+}
+class Program{
+  public static void Main(){
+    BankAccount bk;
+    Console.WriteLine("Select your account type");
+    Console.WriteLine("1. Savings Account\n2. Current Account");
+    Console.Write("Enter your choice : ");
+    int choice = int.Parse(Console.ReadLine());
+    if(choice==1) bk = new SavingsAccount();
+    else bk = new CurrentAccount();
+    int flag = 1;
+    
+    while(flag==1){
+      Console.WriteLine("1. Input Data\n2. Display Data\n3. Deposit\n4. Withdraw\n5. Interest\n6. Exit");
+      Console.Write("Enter you choice number : ");
+      int ch = int.Parse(Console.ReadLine());
+      switch(ch){
+        case 1:
+          Console.Write("Enter your Name :");
+          string name = Console.ReadLine();
+          Console.Write("Enter your Id :");
+          string id = Console.ReadLine();
+          Console.Write("Enter your City :");
+          string city = Console.ReadLine();
+          Console.Write("Enter your Account Number :");
+          string accountNo = Console.ReadLine();
+          bk.inputData(name, id, city, accountNo);
+          break;
+        case 2:
+          bk.displayData();
+          break;
+        case 3:
+          { 
+          Console.Write("Enter amount : ");
+          double amount = double.Parse(Console.ReadLine());
+          bk.deposit(amount);
+          break;
+        }
+        case 4:
+          {
+          Console.Write("Enter amount : ");
+          double amount = double.Parse(Console.ReadLine());
+          bk.withdraw(amount);
+          break;
+        }
+        case 5:
+          if(bk is SavingsAccount){
+            Interest1 it = new Interest1();
+          }else{
+            Interest2 it = new Interest2();
+          }
+          Console.Write($"Interest is : {it.Interest}");
+        case 6:
+          flag = 0;
+          break;
+        default:
+          Console.WriteLine("Invalid Choice");
+          break;
+      }
+    }
+  }
+}
+
+
+
